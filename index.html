@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>RegIntel-QA</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { font-family: Arial; max-width: 700px; margin: auto; padding: 30px; }
+    input, select, button { padding: 8px; margin: 6px 0; width: 100%; }
+    pre { background: #f4f4f4; padding: 10px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+
+<h2>RegIntel-QA</h2>
+<p>Secure Regulatory Intelligence Portal</p>
+
+<div id="login">
+  <input id="email" placeholder="Enter your email" />
+  <button onclick="login()">Send Login Link</button>
+</div>
+
+<div id="app" style="display:none;">
+  <select id="regulator">
+    <option>US FDA</option>
+    <option>EMA</option>
+    <option>CDSCO</option>
+    <option>WHO</option>
+    <option>PMDA</option>
+  </select>
+
+  <input type="file" id="file" />
+  <button onclick="analyze()">Analyze</button>
+
+  <pre id="result"></pre>
+</div>
+
+<script>
+const supabase = supabase.createClient(
+  "YOUR_SUPABASE_URL",
+  "YOUR_SUPABASE_ANON_KEY"
+);
+
+async function login() {
+  const email = document.getElementById("email").value;
+  await supabase.auth.signInWithOtp({ email });
+  alert("Check your email for the login link.");
+}
+
+supabase.auth.onAuthStateChange((event, session) => {
+  if (session) {
+    document.getElementById("login").style.display = "none";
+    document.getElementById("app").style.display = "block";
+  }
+});
+
+async function analyze() {
+  const file = document.getElementById("file").files[0];
+  const regulator = document.getElementById("regulator").value;
+  const text = await file.text();
+
+  const res = await fetch("YOUR_BACKEND_URL", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ text, regulator })
+  });
+
+  document.getElementById("result").innerText = await res.text();
+}
+</script>
+
+</body>
+</html>
